@@ -23,6 +23,8 @@ PROFILE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mock-pro
 MAC = os.environ.get("MOCKTV_MAC", "f4:7b:09:00:00:01")
 UUID = "7e7ef6f4-0000-4000-8000-000000000001"
 APPS = {"111299001912": ("YouTube", "2.1.498"), "3201907018807": ("Netflix", "5.2.59020")}
+# an app the TV runs that neither the driver's scan list nor ed.installedApp.get has: launched by ID only
+REST_ONLY_APPS = {"3202301029760": ("Side Loaded - mock", "1.0.0")}
 
 P = {}
 tv = {"power": "on", "art": "off", "app": None, "token": None, "booting": False, "shutdownAt": None, "wakeAt": None, "profile": None, "lastKey": None, "keyAtS": None, "keys": []}
@@ -119,10 +121,10 @@ async def rest_app(request):
     if tv["power"] != "on":
         await asleep()
     app_id = request.match_info["app"]
-    if app_id not in APPS:
+    if app_id not in APPS and app_id not in REST_ONLY_APPS:
         log("rest:", request.method, app_id, "-> 404")
         return web.json_response({"code": 404, "message": "Not found error.", "status": 404}, status=404)
-    name, ver = APPS[app_id]
+    name, ver = APPS.get(app_id) or REST_ONLY_APPS[app_id]
     if request.method == "POST":
         await asyncio.sleep((P.get("launchMs") or 0) / 1000)
         tv["app"] = app_id

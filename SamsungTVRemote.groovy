@@ -1320,7 +1320,7 @@ def parse(resp) {
 
 // ===== Samsung TV Applications (samsungTvApps) =====
 
-command "appOpenByName", ["string"]
+command "appOpenByName", [[name: "App name or app ID", type: "STRING"]]
 command "appClose"
 attribute "nowPlaying", "string"
 attribute "appName", "string"
@@ -1333,39 +1333,75 @@ def tvAppsPreferences() {
 		   options: ["off", "startOver", "find"], defaultValue: "off")
 }
 
+//	an app ID as the TV gives it: digits only (3201907018807), or dotted (org.tizen.browser,
+//	9Ur5IzDKqV.TizenYouTube)
+boolean looksLikeAppId(String s) {
+	return s != null && (s ==~ /\d{9,}/ || s ==~ /[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+/)
+}
+
+//	what appOpenByName launches: an app in the list by name (any case, partial) or by ID, else
+//	the text itself when it reads as an app ID (name null); null when it is neither
+Map appLaunchTarget(Map appData, String arg) {
+	arg = arg?.trim()
+	if (!arg) { return null }
+	def known = appData?.find { it.key.toLowerCase().contains(arg.toLowerCase()) } ?:
+		appData?.find { it.value == arg }
+	if (known) { return [name: known.key, id: known.value] }
+	return looksLikeAppId(arg) ? [name: null, id: arg] : null
+}
+
 def appOpenByName(appName) {
 	def logData = [method: "appOpenByName"]
-	if (!appName || !state.appData) {
-		logWarn([method: "appOpenByName", error: "no app name or no app list"])
+	Map target = appLaunchTarget(state.appData, appName?.toString())
+	if (target == null) {
+		logData << [appName: appName, error: "no app with this name in the app list, and it is not an app ID"]
+		logWarn(logData)
 		return
 	}
-	def thisApp = state.appData.find { it.key.toLowerCase().contains(appName.toLowerCase()) }
-	if (thisApp != null) {
-		def appId = thisApp.value
-		appName = thisApp.key
-		logData << [appName: appName, appId: appId]
-		def uri = "http://${deviceIp}:8001/api/v2/applications/${appId}"
-		try {
-			//	the TV answers a bare true (rejected by the default JSON parser) after about 6 s
-			httpPost([uri: uri, body: "", textParser: true, timeout: 15]) { resp ->
-				logData << [status: resp.status, data: resp.data?.text?.trim(), success: resp.success]
-				logTrace("app: POST ${appId} status=${resp.status} body=${logData.data}")
-				if (resp.status == 200) {
-					if (stConnected()) { runIn(10, deviceRefresh) }
-					sendEvent(name: "appName", value: appName)
-					sendEvent(name: "appId", value: appId)
-					logDebug(logData)
-				} else {
-					logWarn(logData)
+	def appId = target.id
+	logData << [appName: target.name, appId: appId]
+	def uri = "http://${deviceIp}:8001/api/v2/applications/${appId}"
+	try {
+		//	the TV answers a bare true (rejected by the default JSON parser) after about 6 s
+		httpPost([uri: uri, body: "", textParser: true, timeout: 15]) { resp ->
+			logData << [status: resp.status, data: resp.data?.text?.trim(), success: resp.success]
+			logTrace("app: POST ${appId} status=${resp.status} body=${logData.data}")
+			if (resp.status == 200) {
+				if (stConnected()) { runIn(10, deviceRefresh) }
+				sendEvent(name: "appName", value: target.name ?: appId)
+				sendEvent(name: "appId", value: appId)
+				if (target.name == null) {
+					//	an ID given by hand: ask the TV for its name and keep it in the app list
+					asynchttpGet("parseAppName", [uri: uri, timeout: 10], [appId: appId])
 				}
+				logDebug(logData)
+			} else {
+				logWarn(logData)
 			}
-		} catch (err) {
-			logData << [status: "httpPost error", data: err]
-			logWarn(logData)
 		}
-	} else {
-		logData << [error: "appId is null"]
+	} catch (err) {
+		logData << [status: "httpPost error", data: err]
+		if (target.name == null) { logData << [hint: "the TV has no app with this ID"] }
 		logWarn(logData)
+	}
+}
+
+def parseAppName(resp, data) {
+	Map logData = [method: "parseAppName", appId: data.appId, status: resp.status]
+	def respData = null
+	if (resp.status == 200) {
+		try { respData = new JsonSlurper().parseText(resp.data) } catch (e) { }
+	}
+	String name = respData?.name ? shortenName(respData.name) : null
+	if (name?.trim() && respData.id == data.appId) {
+		if (state.appData == null) { state.appData = [:] }
+		state.appData << ["${name}": data.appId]
+		if (device.currentValue("appId") == data.appId) { sendEvent(name: "appName", value: name) }
+		logData << [name: name, status: "appAdded"]
+		logInfo(logData)
+	} else {
+		logData << [status: "appNotAdded"]
+		logDebug(logData)
 	}
 }
 

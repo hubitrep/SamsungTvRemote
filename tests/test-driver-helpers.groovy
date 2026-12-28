@@ -39,6 +39,8 @@ List<String> SIGNATURES = [
     'String stKeyTag(String key) {',
     'boolean keyReplaced(String sentTag, String currentTag) {',
     'String appNameForCode(Map appData, String code) {',
+    'boolean looksLikeAppId(String s) {',
+    'Map appLaunchTarget(Map appData, String arg) {',
 ]
 def h = new GroovyShell().parse(SIGNATURES.collect { extract(text, it) }.join("\n") + "\nreturn this\n").run()
 
@@ -119,6 +121,14 @@ Map apps = [Netflix: '3201907018807', 'Spectrum TV': 'sNUyBbfvHf.SpectrumTV']
 check 'code in the list', h.appNameForCode(apps, 'sNUyBbfvHf.SpectrumTV') == 'Spectrum TV'
 check 'code not in the list', h.appNameForCode(apps, 'abc.Other') == null
 check 'no list, blank code', h.appNameForCode(null, 'abc.Other') == null && h.appNameForCode(apps, ' ') == null && h.appNameForCode(apps, null) == null
+
+println 'appLaunchTarget'
+check 'name, any case, partial', h.appLaunchTarget(apps, 'netf') == [name: 'Netflix', id: '3201907018807']
+check 'ID in the list gets its name', h.appLaunchTarget(apps, 'sNUyBbfvHf.SpectrumTV') == [name: 'Spectrum TV', id: 'sNUyBbfvHf.SpectrumTV']
+check 'numeric ID not in the list', h.appLaunchTarget(apps, ' 3202301029760 ') == [name: null, id: '3202301029760']
+check 'dotted ID not in the list, empty or no list', h.appLaunchTarget([:], 'org.tizen.browser') == [name: null, id: 'org.tizen.browser'] && h.appLaunchTarget(null, 'abc.Other') == [name: null, id: 'abc.Other']
+check 'unknown name is not sent as an ID', ['Netflx', 'You Tube', 'Disney+', '2024', 'a b.c'].every { h.appLaunchTarget(apps, it) == null }
+check 'blank', h.appLaunchTarget(apps, ' ') == null && h.appLaunchTarget(apps, null) == null
 
 println "\n${pass} passed, ${fail} failed"
 System.exit(fail ? 1 : 0)
