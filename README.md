@@ -167,6 +167,13 @@ it to an installed package with **Modify**.
 
 ## Changes
 
+### 2.4.12 (driver 2.4.12)
+
+- **App Open By Name** also takes an app ID (such as `rJyOSqC6Up.PPlusIntl` or `3201907018807`), for an
+  app that **Scan for App Codes** does not find. When the TV opens it, the driver asks the TV for the
+  app's name and adds it to its app list, so the name works afterwards, in presets too.
+- **Scan for App Codes** also finds Paramount+ (international) and Big Player.
+
 ### 2.4.11 (driver 2.4.11, Tester 0.5.0, new SmartThings Link 0.1.0)
 
 - New optional app **Samsung TV SmartThings Link** (beta): signs in to your SmartThings account and

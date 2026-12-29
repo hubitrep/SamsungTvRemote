@@ -2241,7 +2241,7 @@ def setTvChannel(newChannel) {
 
 // ===== Logging =====
 
-def version() { return "2.4.11" }
+def version() { return "2.4.12" }
 
 def label() { return device.displayName + "-${version()}" }
 
