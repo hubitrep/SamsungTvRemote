@@ -158,6 +158,19 @@ updates them by itself.
 **SmartThings Poll Interval** at 15 minutes (the default), one TV uses about 5,800 a month, so
 several TVs fit. Don't set it to 1 minute: one TV would then use almost the whole allowance.
 
+## Apps the scan does not find
+
+**Scan for App Codes** tries a fixed list of app IDs. For an app it misses:
+
+- **With SmartThings connected:** open the app on the TV with its remote. The driver adds it to its app
+  list, and **App Open By Name** then works with its name.
+- **Without SmartThings:** type the app's ID in **App Open By Name** (for example
+  `rJyOSqC6Up.PPlusIntl`). The driver adds the app to its list, so its name works afterwards, in
+  presets too.
+
+To check an ID, open `http://<TV IP>:8001/api/v2/applications/<ID>` in a browser while the TV is on.
+The TV answers with the app's name when it knows the ID.
+
 ## Tester
 
 The optional **Samsung TV Remote Tester** app runs the driver through a set of tests on your TV and
@@ -169,9 +182,8 @@ it to an installed package with **Modify**.
 
 ### 2.4.12 (driver 2.4.12)
 
-- **App Open By Name** also takes an app ID (such as `rJyOSqC6Up.PPlusIntl` or `3201907018807`), for an
-  app that **Scan for App Codes** does not find. When the TV opens it, the driver asks the TV for the
-  app's name and adds it to its app list, so the name works afterwards, in presets too.
+- **App Open By Name** also takes an app ID, for an app that **Scan for App Codes** does not find. See
+  [Apps the scan does not find](#apps-the-scan-does-not-find).
 - **Scan for App Codes** also finds Paramount+ (international) and Big Player.
 
 ### 2.4.11 (driver 2.4.11, Tester 0.5.0, new SmartThings Link 0.1.0)

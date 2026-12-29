@@ -6,7 +6,7 @@
   "documentationLink": "https://github.com/hubitrep/SamsungTvRemote/blob/main/README.md",
   "communityLink": "https://community.hubitat.com/t/release-samsung-tv-remote-2016-and-later-tvs/166829",
   "dateReleased": "2026-12-28",
-  "releaseNotes": "2.4.12: Driver 2.4.12: App Open By Name also takes an app ID, for an app that Scan for App Codes does not find; when the TV opens it, the driver adds the app's name to its list, so the name works afterwards, in presets too. The scan also finds Paramount+ (international) and Big Player.",
+  "releaseNotes": "2.4.12: driver 2.4.12: App Open By Name also takes an app ID, for an app that Scan for App Codes does not find; Scan for App Codes also finds Paramount+ (international) and Big Player.",
   "drivers": [
     {
       "id": "70c694f2-d2cb-4c00-9357-28376f9c794f",
