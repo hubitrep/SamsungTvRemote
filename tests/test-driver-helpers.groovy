@@ -128,6 +128,7 @@ check 'ID in the list gets its name', h.appLaunchTarget(apps, 'sNUyBbfvHf.Spectr
 check 'numeric ID not in the list', h.appLaunchTarget(apps, ' 3202301029760 ') == [name: null, id: '3202301029760']
 check 'dotted ID not in the list, empty or no list', h.appLaunchTarget([:], 'org.tizen.browser') == [name: null, id: 'org.tizen.browser'] && h.appLaunchTarget(null, 'abc.Other') == [name: null, id: 'abc.Other']
 check 'unknown name is not sent as an ID', ['Netflx', 'You Tube', 'Disney+', '2024', 'a b.c'].every { h.appLaunchTarget(apps, it) == null }
+check 'IDs a 2025 TV reported', ['rJyOSqC6Up.PPlusIntl', 'bigplayers.bigplayer'].every { h.appLaunchTarget(apps, it) == [name: null, id: it] }
 check 'blank', h.appLaunchTarget(apps, ' ') == null && h.appLaunchTarget(apps, null) == null
 
 println "\n${pass} passed, ${fail} failed"

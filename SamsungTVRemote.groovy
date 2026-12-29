@@ -1546,7 +1546,7 @@ def appIdList() {
 		"3201601007625", "3201710015037", "3201908019041", "3201504001965", "3201907018784", 
 		"org.tizen.browser", "org.tizen.primevideo", "org.tizen.netflix-app", 
 		"com.samsung.tv.aria-video", "com.samsung.tv.gallery", "org.tizen.apple.apple-music",
-		"com.samsung.tv.store",
+		"com.samsung.tv.store", "rJyOSqC6Up.PPlusIntl", "bigplayers.bigplayer",
 		
 		"3202203026841", "3202103023232", "3202103023185", "3202012022468", "3202012022421",
 		"3202011022316", "3202011022131", "3202010022098", "3202009021877", "3202008021577",
